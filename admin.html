@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <title>사용자 관리 — Gemma</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+  <main class="admin">
+    <a class="brand" href="/"><span class="brand-icon">✳</span> <span class="brand-name">gemma</span><span class="brand-dot">.</span></a>
+    <header>
+      <div>
+        <h1>사용자 관리</h1>
+        <span class="muted">관리자: {{ADMIN_ID}}</span>
+      </div>
+      <div class="top-actions">
+        <a class="ghost" href="/">채팅</a>
+        <a class="ghost" href="/docs">문서 관리</a>
+        <form method="post" action="/logout"><button class="ghost" type="submit">로그아웃</button></form>
+      </div>
+    </header>
+    <h2>승인 대기 ({{PENDING_COUNT}})</h2>
+    <section aria-live="polite">{{PENDING_USERS}}</section>
+    <h2>사용자</h2>
+    {{MEMBERS}}
+  </main>
+</body>
+</html>

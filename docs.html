@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <title>문서 관리 — Gemma</title>
+  <link rel="stylesheet" href="/style.css">
+  <!--SESSION-->
+  <script src="/session.js"></script>
+  <script src="/docs.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <button class="sidebar-close icon-button" type="button" aria-label="메뉴 닫기">✕</button>
+    <a class="brand" href="/" aria-label="홈"><span class="brand-icon">✳</span> <span class="brand-name">gemma</span><span class="brand-dot">.</span></a>
+    <a class="new-chat" href="/"><span>←</span> 대화로 돌아가기</a>
+    <div class="history-label">지식 저장소</div>
+    <nav class="doc-nav" aria-label="저장소 현황">
+      <div class="stat-row"><span>전체 문서</span><strong id="stat-total">0</strong></div>
+      <div class="stat-row"><span>색인 완료</span><strong id="stat-indexed">0</strong></div>
+      <div class="stat-row"><span>처리 중</span><strong id="stat-processing">0</strong></div>
+      <div class="stat-row"><span>실패</span><strong id="stat-failed">0</strong></div>
+      <div class="stat-row"><span>검색 청크</span><strong id="stat-chunks">0</strong></div>
+    </nav>
+    <a class="doc-link" href="/gpu"><span class="gpu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span> GPU 모니터링</a>
+    <a class="doc-link admin-only auth-only" href="/admin"><span>⚇</span> 사용자 관리</a>
+    <div class="sidebar-bottom"><span class="avatar" id="user-avatar">나</span><div class="user-info"><strong id="user-name">나의 워크스페이스</strong><small id="user-role">AI가 참고할 자료</small></div><form class="auth-only" method="post" action="/logout"><button class="logout" type="submit">로그아웃</button></form><span class="workspace-dot"></span></div>
+  </aside>
+  <div id="shade"></div>
+  <main>
+    <header>
+      <div class="header-left"><button id="menu" class="icon-button" aria-label="메뉴 열기">☰</button><a class="icon-button portrait-only back-home" href="/" aria-label="대화로 돌아가기">←</a><span class="model-name">문서 관리</span><span class="model-badge">BGE-M3</span><span class="model-badge">OCR</span></div>
+      <span class="private-label"><span>◈</span> 올린 문서만 답변에 사용됩니다</span>
+    </header>
+    <section id="doc-body" aria-label="문서 관리">
+      <form id="drop" class="dropzone" aria-label="문서 업로드">
+        <div class="dropzone-icon">⇪</div>
+        <strong>문서를 여기에 끌어다 놓으세요</strong>
+        <p>PDF · HWP · HWPX · DOCX · PPTX · XLSX · TXT · MD · 최대 50MB</p>
+        <label class="pick-button" for="file">파일 선택</label>
+        <input id="file" type="file" multiple accept=".pdf,.hwp,.hwpx,.docx,.pptx,.xlsx,.txt,.md" class="sr-only">
+      </form>
+      <div id="notice" hidden></div>
+      <div class="doc-list-head">
+        <h2>올린 문서</h2>
+        <button id="refresh" class="ghost-button">새로고침</button>
+      </div>
+      <div id="doc-list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+:root{font-family:'Noto Sans KR',sans-serif;color:#292a29;background:#faf9f6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh}
+a{color:#54705c}
+.brand{display:flex;align-items:center;gap:9px;color:#292e2a;text-decoration:none;font-size:28px;font-weight:800;letter-spacing:-1.5px;margin-bottom:28px}
+.brand-icon{font-size:33px;color:#557462;line-height:1}.brand-dot{color:#64816b;margin-left:-8px}
+.auth{display:grid;place-items:center;min-height:100dvh;padding:20px}
+.card{width:min(100%,400px);padding:36px 32px;border:1px solid #e6e6dd;border-radius:18px;background:#fffefa;box-shadow:0 6px 24px #353c2e08}
+h1{margin:0 0 8px;font-size:22px;font-weight:600;letter-spacing:-.5px}
+.hint{margin:0 0 22px;color:#93958d;font-size:12px;line-height:1.8}
+label{display:block;margin:16px 0 7px;color:#5f645c;font-size:12px;font-weight:500}
+input{width:100%;padding:11px 13px;border:1px solid #dcdfd4;border-radius:10px;background:#fafbf7;color:#30382f;font:inherit;font-size:13px}
+input:focus{border-color:#9cae98;outline:2px solid #9cae9833}
+.primary{width:100%;margin-top:24px;padding:12px;border:0;border-radius:10px;background:#54705c;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.primary:hover{background:#445d4b}
+.error,.notice{margin:18px 0 0;padding:10px 13px;border-radius:10px;font-size:12px;line-height:1.7}
+.error{background:#f6ebe8;color:#a55745}.notice{background:#eef2ea;color:#4a6050}
+.sub-link{display:block;margin-top:20px;font-size:12px;text-align:center;text-decoration:none}
+.sub-link:hover{text-decoration:underline}
+/* 관리자 */
+.admin{max-width:760px;margin:0 auto;padding:40px 22px}
+.admin header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:26px}
+.admin h1{font-size:24px}
+.admin h2{font-size:14px;font-weight:600;color:#3e5143;margin:34px 0 10px}
+.muted{color:#9b9f91;font-size:11px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.ghost{display:inline-block;padding:8px 14px;border:1px solid #e0e2d9;border-radius:9px;background:#fffefa;color:#5f645c;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}
+.ghost:hover{background:#f1f3ec;color:#3f5144}
+.user{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0;padding:16px 18px;border:1px solid #e6e6dd;border-radius:12px;background:#fffefa}
+.details strong{display:block;font-size:13px;font-weight:600;margin-bottom:4px;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-shrink:0}.actions form{margin:0}
+.actions button{padding:8px 16px;border-radius:9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.approve{border:1px solid #54705c;background:#54705c;color:#fff}.approve:hover{background:#445d4b}
+.reject{border:1px solid #e8d7d2;background:#fffefa;color:#a55745}.reject:hover{background:#f6ebe8}
+.members{list-style:none;margin:0;padding:0;border-top:1px solid #eceade}
+.members li{display:flex;align-items:baseline;gap:10px;padding:12px 4px;border-bottom:1px solid #eceade;font-size:13px}
+.members .muted{margin-left:auto}
+.badge{font-size:10px;font-weight:600;color:#5e7864;background:#e9efe6;border-radius:20px;padding:2px 8px}
+@media(max-width:560px){.user{flex-direction:column;align-items:flex-start}.actions{width:100%}.actions form{flex:1}.actions button{width:100%}.admin header{flex-direction:column}}

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.vscode/
+.idea/
+
+# 수집 대상 문서는 커밋하지 않습니다
+data/inbox/*
+!data/inbox/.gitkeep
+data/caddy/

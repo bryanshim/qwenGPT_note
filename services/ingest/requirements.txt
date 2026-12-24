@@ -1,0 +1,21 @@
+httpx==0.28.1
+qdrant-client==1.12.1
+psycopg[binary]==3.2.3
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# 문서 추출
+pypdf==5.1.0
+python-docx==1.1.2
+python-pptx==1.0.2
+openpyxl==3.1.5
+olefile==0.47
+
+# 스캔 PDF OCR
+pypdfium2==4.30.0
+paddlepaddle==2.6.2
+paddleocr==2.8.1
+
+# 웹 검색 본문 추출
+trafilatura==2.0.0

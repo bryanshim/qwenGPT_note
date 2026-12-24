@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <title>GPU 모니터링 — Gemma</title>
+  <link rel="stylesheet" href="/style.css">
+  <!--SESSION-->
+  <script src="/session.js"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <button class="sidebar-close icon-button" type="button" aria-label="메뉴 닫기">✕</button>
+    <a class="brand" href="/" aria-label="홈"><span class="brand-icon">✳</span> <span class="brand-name">gemma</span><span class="brand-dot">.</span></a>
+    <a class="new-chat" href="/"><span>←</span> 대화로 돌아가기</a>
+    <a class="doc-link" href="/docs"><span>❏</span> 문서 관리</a>
+    <a class="doc-link active" href="/gpu" aria-current="page"><span class="gpu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span> GPU 모니터링</a>
+    <a class="doc-link admin-only auth-only" href="/admin"><span>⚇</span> 사용자 관리</a>
+    <div class="history-label">수집 경로</div>
+    <nav class="doc-nav" aria-label="수집 경로">
+      <div class="stat-row"><span>Exporter</span><strong>nvidia-smi</strong></div>
+      <div class="stat-row"><span>Prometheus</span><strong>5초 수집</strong></div>
+      <div class="stat-row"><span>Grafana</span><strong>5초 갱신</strong></div>
+      <div class="stat-row"><span>보관 기간</span><strong>30일</strong></div>
+    </nav>
+    <div class="sidebar-bottom"><span class="avatar" id="user-avatar">나</span><div class="user-info"><strong id="user-name">나의 워크스페이스</strong><small id="user-role">GPU 상태</small></div><form class="auth-only" method="post" action="/logout"><button class="logout" type="submit">로그아웃</button></form><span class="workspace-dot"></span></div>
+  </aside>
+  <div id="shade"></div>
+  <main>
+    <header>
+      <div class="header-left"><button id="menu" class="icon-button" aria-label="메뉴 열기">☰</button><a class="icon-button portrait-only back-home" href="/" aria-label="대화로 돌아가기">←</a><span class="model-name">GPU 모니터링</span><span class="model-badge gpu-badge">Prometheus</span><span class="model-badge gpu-badge">Grafana</span></div>
+      <a class="private-label gpu-open" href="/grafana/d/gpu/gpu?orgId=1&amp;theme=light" target="_blank" rel="noopener" aria-label="Grafana에서 크게 보기" title="Grafana에서 크게 보기"><span>↗</span> Grafana에서 크게 보기</a>
+    </header>
+    <section id="gpu-body" aria-label="GPU 모니터링">
+      <iframe id="gpu-frame" title="GPU 모니터링 대시보드" src="/grafana/d/gpu/gpu?orgId=1&amp;kiosk&amp;theme=light&amp;refresh=5s"></iframe>
+    </section>
+  </main>
+  <script>
+    document.getElementById('menu').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+    document.getElementById('shade').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  </script>
+</body>
+</html>

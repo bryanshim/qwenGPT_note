@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Gemma — 나만의 AI 대화 공간</title>
+  <link rel="stylesheet" href="/style.css">
+  <!--SESSION-->
+  <script src="/session.js"></script>
+  <script src="/markdown.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <button class="sidebar-close icon-button" type="button" aria-label="메뉴 닫기">✕</button>
+    <a class="brand" href="/" aria-label="홈"><span class="brand-icon">✳</span> <span class="brand-name">gemma</span><span class="brand-dot">.</span></a>
+    <button id="new-chat" class="new-chat"><span>＋</span> 새 대화 <kbd>Ctrl K</kbd></button>
+    <a class="doc-link" href="/docs"><span>❏</span> 문서 관리</a>
+    <a class="doc-link" href="/gpu"><span class="gpu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span> GPU 모니터링</a>
+    <a class="doc-link admin-only auth-only" href="/admin"><span>⚇</span> 사용자 관리</a>
+    <div class="history-label">내 대화 <span id="history-count">0</span></div>
+    <nav id="history" aria-label="대화 기록"></nav>
+    <div class="sidebar-bottom"><span class="avatar" id="user-avatar">나</span><div class="user-info"><strong id="user-name">나의 워크스페이스</strong><small id="user-role">생각이 시작되는 곳</small></div><form class="auth-only" method="post" action="/logout"><button class="logout" type="submit">로그아웃</button></form><span class="workspace-dot"></span></div>
+  </aside>
+  <div id="shade"></div>
+  <main>
+    <header><div class="header-left"><button id="menu" class="icon-button" aria-label="메뉴 열기">☰</button><span class="model-name" id="model-name">Gemma 4 <span>⌄</span></span><span class="model-badge" id="model-badge">4B Instruct</span></div><span class="private-label"><span>◈</span> 나만의 대화 공간</span><button id="new-chat-mobile" class="icon-button portrait-only" type="button" aria-label="새 대화">＋</button></header>
+    <section id="conversation" aria-label="AI 대화">
+      <div id="welcome">
+        <div class="welcome-icon">✳</div>
+        <div class="eyebrow">YOUR EVERYDAY THINKING PARTNER</div>
+        <h1>어떤 생각을<br>함께 펼쳐볼까요?</h1>
+        <p>작은 궁금증부터 새로운 아이디어까지.<br><span data-model-name data-josa="과/와">Gemma와</span> 편하게 이야기해 보세요.</p>
+        <div class="suggestions">
+          <button data-prompt="새로운 프로젝트를 시작하려고 해. 아이디어를 함께 정리해 줘."><span class="card-icon purple">✧</span><strong>아이디어 발견하기</strong><span>막연한 생각을 구체적인 계획으로 <b>↗</b></span></button>
+          <button data-prompt="전문적이면서도 따뜻한 업무 이메일을 쓰는 방법을 예시와 함께 알려줘."><span class="card-icon orange">✎</span><strong>글쓰기 도와줘</strong><span>마음에 드는 문장을 함께 만들어요 <b>↗</b></span></button>
+          <button data-prompt="파이썬 입문자를 위해 자주 쓰는 문법을 간단한 예시와 함께 설명해 줘."><span class="card-icon green">⌘</span><strong>코드 함께 풀기</strong><span>복잡한 문제도 차근차근 <b>↗</b></span></button>
+        </div>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+    </section>
+    <footer>
+      <form id="composer"><div id="attachments" hidden></div><label for="prompt" class="sr-only">메시지</label><textarea id="prompt" rows="1" placeholder="무엇이든 물어보세요. 캡처한 이미지는 Ctrl+V로 붙여넣으세요." maxlength="30000"></textarea><div class="composer-bottom"><span class="composer-hint"><label class="attach-button" for="attach" title="이미지 첨부">⊕</label><input id="attach" type="file" accept="image/*" multiple class="sr-only"><span><span data-model-name data-josa="과/와">Gemma와</span> 함께 생각하기</span></span><button id="send" type="submit" aria-label="메시지 보내기" disabled>↑</button></div></form>
+      <p class="disclaimer"><span data-model-name data-josa="은/는">Gemma는</span> 실수할 수 있습니다. 중요한 정보는 한 번 더 확인해 주세요.</p>
+    </footer>
+  </main>
+</body>
+</html>

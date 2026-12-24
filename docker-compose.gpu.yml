@@ -1,0 +1,18 @@
+# GPU로 임베딩을 돌릴 때 함께 사용합니다.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build embedding
+# RTX 4060(8GB)에서 qwen3:4b(약 2.5GB)와 BGE-M3(fp16 약 2.3GB)가 함께 올라갑니다.
+services:
+  embedding:
+    build:
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cu121
+    environment:
+      EMBEDDING_DEVICE: cuda
+      EMBEDDING_BATCH_SIZE: 32
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

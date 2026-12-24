@@ -1,0 +1,15 @@
+# 웹 검색 우선순위 사이트. 한 줄에 도메인 하나, #은 주석입니다.
+# 위에 있을수록 먼저 노출됩니다. 서브도메인은 자동으로 포함됩니다.
+# (예: nrf.re.kr 을 적으면 www.nrf.re.kr, webzine.nrf.re.kr 모두 해당)
+#
+# 파일을 고치면 ingest 컨테이너만 재시작하면 반영됩니다.
+#   docker compose restart ingest
+
+ntis.go.kr         # 국가과학기술지식정보서비스
+iris.go.kr         # 범부처통합연구지원시스템
+law.go.kr          # 국가법령정보센터
+msit.go.kr         # 과학기술정보통신부
+kistep.re.kr       # 한국과학기술기획평가원
+korea.kr           # 대한민국 정책브리핑
+moef.go.kr         # 기획재정부
+koreascience.kr    # 한국과학기술정보연구원 논문

@@ -1,0 +1,260 @@
+name: qwen-rag
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-qwen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qwen}
+      POSTGRES_DB: ${POSTGRES_DB:-qwen}
+      TZ: Asia/Seoul
+    ports:
+      # 호스트 5432는 다른 컨테이너가 사용 중이라 5433으로 노출
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qwen} -d ${POSTGRES_DB:-qwen}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [ragnet]
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__GRPC_PORT: 6334
+      QDRANT__LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+      - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks: [ragnet]
+
+  embedding:
+    build:
+      context: ./services/embedding
+      args:
+        TORCH_INDEX: ${TORCH_INDEX:-https://download.pytorch.org/whl/cpu}
+    restart: unless-stopped
+    environment:
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      EMBEDDING_DEVICE: ${EMBEDDING_DEVICE:-cpu}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-8}
+      EMBEDDING_MAX_LENGTH: ${EMBEDDING_MAX_LENGTH:-1024}
+      HF_HOME: /models
+    ports:
+      - "127.0.0.1:${EMBEDDING_PORT:-8001}:8001"
+    volumes:
+      # 모델 가중치 캐시. 재기동해도 다시 받지 않습니다.
+      - hf-cache:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys,json; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8001/health'))['status']=='ok' else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 600s
+    networks: [ragnet]
+
+  ingest:
+    build: ./services/ingest
+    restart: unless-stopped
+    environment:
+      EMBEDDING_URL: http://embedding:8001
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-docs}
+      POSTGRES_USER: ${POSTGRES_USER:-qwen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qwen}
+      POSTGRES_DB: ${POSTGRES_DB:-qwen}
+      UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-52428800}
+      OCR_ENABLED: ${OCR_ENABLED:-1}
+      OCR_LANG: ${OCR_LANG:-korean}
+      # 이 글자 수 미만인 PDF 페이지만 OCR로 다시 읽습니다.
+      OCR_MIN_CHARS_PER_PAGE: ${OCR_MIN_CHARS_PER_PAGE:-80}
+      OCR_MAX_PAGES: ${OCR_MAX_PAGES:-80}
+      OCR_MIN_CONFIDENCE: ${OCR_MIN_CONFIDENCE:-0.5}
+      # 돌아간 스캔본이 들어올 때만 1로 켜세요(짧은 한글 단어 오인식 유발).
+      OCR_USE_ANGLE_CLS: ${OCR_USE_ANGLE_CLS:-0}
+      SEARXNG_URL: http://searxng:8080
+      WEB_TOP_K: ${WEB_TOP_K:-5}
+      # priority: 우선순위 사이트를 앞세우되 나머지도 사용 / only: 그 사이트만
+      WEB_SITE_MODE: ${WEB_SITE_MODE:-priority}
+      WEB_SITE_FALLBACK: ${WEB_SITE_FALLBACK:-1}
+      # 검색어 재작성에 로컬 모델을 씁니다.
+      QWEN_API_URL: ${QWEN_API_URL:-http://host.docker.internal:11434}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen3:4b-instruct}
+      OLLAMA_THINK: ${OLLAMA_THINK:-false}
+      # 채팅과 같은 값이어야 모델을 다시 올리지 않습니다.
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+      WEB_REWRITE: ${WEB_REWRITE:-1}
+      WEB_RERANK: ${WEB_RERANK:-1}
+    volumes:
+      # 호스트의 ./data/inbox 에 문서를 넣고 수집을 실행합니다.
+      - ./data:/data
+      # OCR 모델 가중치 캐시 (최초 1회 다운로드)
+      - paddle-cache:/root/.paddleocr
+      # 웹 검색 우선순위 사이트 목록
+      - ./infra/web:/etc/qwen:ro
+      # 코드를 그대로 반영합니다. 고치면 재빌드 없이 restart 만으로 끝납니다.
+      - ./services/ingest:/app:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      embedding:
+        condition: service_healthy
+      searxng:
+        condition: service_started
+    networks: [ragnet]
+
+  chat:
+    build:
+      context: .
+      dockerfile: services/chat/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      QWEN_API_URL: ${QWEN_API_URL:-http://host.docker.internal:11434}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen3:4b-instruct}
+      OLLAMA_THINK: ${OLLAMA_THINK:-false}
+      QWEN_VISION_MODEL: ${QWEN_VISION_MODEL:-qwen2.5vl:3b}
+      VISION_ENABLED: ${VISION_ENABLED:-1}
+      QWEN_API_KEY: ${QWEN_API_KEY:-EMPTY}
+      EMBEDDING_URL: http://embedding:8001
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-docs}
+      RAG_ENABLED: ${RAG_ENABLED:-1}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.45}
+      ADMIN_URL: http://ingest:8002
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
+      OLLAMA_NUM_PREDICT: ${OLLAMA_NUM_PREDICT:-4096}
+      WEB_SEARCH_ENABLED: ${WEB_SEARCH_ENABLED:-1}
+      WEB_TOP_K: ${WEB_TOP_K:-5}
+      # 로그인 (사용자 정보는 MariaDB/MySQL). 0이면 로그인 없이 누구나 사용
+      AUTH_ENABLED: ${AUTH_ENABLED:-0}
+      AUTH_DATABASE_URL: ${AUTH_DATABASE_URL:-}
+      AUTH_DATABASE_NAME: ${AUTH_DATABASE_NAME:-qwen3}
+      QWEN_COOKIE_SECURE: ${QWEN_COOKIE_SECURE:-0}
+      GRAFANA_URL: http://grafana:3000
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      # 화면과 서버 코드를 그대로 반영합니다. 이미지 재빌드 없이 새로고침(.py는 재시작)으로 끝납니다.
+      - ./index.html:/app/index.html:ro
+      - ./app.js:/app/app.js:ro
+      - ./docs.html:/app/docs.html:ro
+      - ./docs.js:/app/docs.js:ro
+      - ./markdown.js:/app/markdown.js:ro
+      - ./style.css:/app/style.css:ro
+      - ./server.py:/app/server.py:ro
+      - ./rag.py:/app/rag.py:ro
+      - ./auth.py:/app/auth.py:ro
+      - ./session.js:/app/session.js:ro
+      - ./auth.css:/app/auth.css:ro
+      - ./login.html:/app/login.html:ro
+      - ./signup.html:/app/signup.html:ro
+      - ./admin.html:/app/admin.html:ro
+      - ./gpu.html:/app/gpu.html:ro
+    extra_hosts:
+      # 컨테이너에서 호스트의 Ollama(11434)로 접근
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - qdrant
+      - embedding
+      - ingest
+    networks: [ragnet]
+
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    environment:
+      SEARXNG_BASE_URL: http://localhost:${SEARXNG_PORT:-8088}/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-change-this-secret}
+    ports:
+      # 검색 결과를 직접 확인하고 싶을 때만 쓰는 포트입니다.
+      - "127.0.0.1:${SEARXNG_PORT:-8088}:8080"
+    volumes:
+      - ./infra/searxng:/etc/searxng:rw
+    networks: [ragnet]
+
+  # ---- GPU 모니터링: exporter(nvidia-smi) -> Prometheus -> Grafana ----
+  # 채팅 화면의 "GPU 모니터링"(/gpu)에서 봅니다. Grafana는 채팅 서버가 /grafana 로
+  # 로그인한 사용자에게만 중계하므로 외부에 따로 포트를 열지 않습니다.
+  gpu-exporter:
+    image: utkuozdemir/nvidia_gpu_exporter:2.2.0
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks: [ragnet]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-30d}
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - gpu-exporter
+    networks: [ragnet]
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    environment:
+      # 채팅 서버가 /grafana/ 경로로 중계합니다.
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      # 채팅 로그인을 통과한 사용자는 보기 전용으로 바로 봅니다.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-this-password}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/gpu.json
+      GF_LIVE_MAX_CONNECTIONS: "0"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    ports:
+      # 대시보드를 고칠 때만 쓰는 관리자용 포트: http://localhost:3001/grafana/
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks: [ragnet]
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  hf-cache:
+  paddle-cache:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  ragnet:
+    driver: bridge
