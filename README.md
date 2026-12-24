@@ -2,6 +2,26 @@
 
 ChatGPT 스타일의 한국어 채팅 UI입니다. Python 표준 라이브러리만 사용합니다.
 
+## 실행 화면
+
+### 첫 화면
+
+추천 질문을 누르거나 직접 입력해 대화를 시작합니다. 왼쪽 메뉴에서 새 대화, 문서 관리, GPU 모니터링으로 이동합니다. 상단의 모델 이름과 크기는 `QWEN_MODEL` 설정에 따라 바뀝니다.
+
+![PC 첫 화면](screenshots/home.png)
+
+### 모바일
+
+<img src="screenshots/mobile.png" alt="모바일 첫 화면" width="300">
+
+### 로그인과 가입 신청
+
+`AUTH_ENABLED=1`로 설정하면 로그인 화면이 나타납니다. 가입을 신청한 사용자는 관리자가 승인한 뒤 로그인할 수 있습니다.
+
+| 로그인 | 가입 신청 |
+| --- | --- |
+| ![로그인 화면](screenshots/login.png) | ![가입 신청 화면](screenshots/signup.png) |
+
 ## 실행
 
 ```powershell
